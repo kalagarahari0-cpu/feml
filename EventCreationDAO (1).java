@@ -1192,9 +1192,9 @@ public class EventCreationDAO extends DAOHelper implements EventCreationSQLIF, S
 		if(null != requestDVO.getM_userInfoDVO())
 			userInfoDVO = requestDVO.getM_userInfoDVO();
 		result = getJdbcTemplateObject().update(EventCreationSQLIF.UPDATE_FEM_LINK 
-				, new Object[]{ newFEMDVO.getM_FrameMTO().getM_strPlant() , newFEMDVO.getM_FrameMTO().getM_strModel() , newFEMDVO.getM_FrameMTO().getM_strType() , newFEMDVO.getM_FrameMTO().getM_strOption()
-				, newFEMDVO.getM_EngineMTO().getM_strPlant() , newFEMDVO.getM_EngineMTO().getM_strModel() , newFEMDVO.getM_EngineMTO().getM_strType() , newFEMDVO.getM_EngineMTO().getM_strOption()
-				, newFEMDVO.getM_MissionMTO().getM_strPlant() , newFEMDVO.getM_MissionMTO().getM_strModel() , newFEMDVO.getM_MissionMTO().getM_strType() , newFEMDVO.getM_MissionMTO().getM_strOption()
+				, new Object[]{ Utility.formatQueryParam(newFEMDVO.getM_FrameMTO().getM_strPlant()) , Utility.formatQueryParam(newFEMDVO.getM_FrameMTO().getM_strModel()) , Utility.formatQueryParam(newFEMDVO.getM_FrameMTO().getM_strType()) , Utility.formatQueryParam(newFEMDVO.getM_FrameMTO().getM_strOption())
+				, Utility.formatQueryParam(newFEMDVO.getM_EngineMTO().getM_strPlant()) , Utility.formatQueryParam(newFEMDVO.getM_EngineMTO().getM_strModel()) , Utility.formatQueryParam(newFEMDVO.getM_EngineMTO().getM_strType()) , Utility.formatQueryParam(newFEMDVO.getM_EngineMTO().getM_strOption())
+				, Utility.formatQueryParam(newFEMDVO.getM_MissionMTO().getM_strPlant()) , Utility.formatQueryParam(newFEMDVO.getM_MissionMTO().getM_strModel()) , Utility.formatQueryParam(newFEMDVO.getM_MissionMTO().getM_strType()) , Utility.formatQueryParam(newFEMDVO.getM_MissionMTO().getM_strOption())
 				, userInfoDVO.getM_strUserLogonId()
 				, oldFEMDVO.getM_strEventName() , new BigDecimal(oldFEMDVO.getM_intRevisionNo()) 
 				, oldFEMDVO.getM_FrameMTO().getM_strPlant() , oldFEMDVO.getM_FrameMTO().getM_strModel() , oldFEMDVO.getM_FrameMTO().getM_strType() , oldFEMDVO.getM_FrameMTO().getM_strOption()
