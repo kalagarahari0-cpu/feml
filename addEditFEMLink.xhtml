@@ -1,0 +1,268 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui">
+	
+	
+<h:head>
+<f:facet name="first">
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+ </f:facet>
+<style>
+.topAligned {
+    vertical-align: top;
+}
+.centerAligned {
+    vertical-align: middle;
+     
+}
+ </style>
+ <title>Frame-Engine-Mission Link</title>
+</h:head>
+<h:body>
+<f:view id="addEditFEMLinkViewId">
+
+	<h:form id="addEditFEMLinkFormId">
+		<ui:insert name="header">
+				<ui:include src="header.xhtml" />
+		</ui:insert>
+		<div style="clear:both;height:5px;"></div>
+		<div class="breakcrumb">
+			<p:commandLink id="home" onclick="window.location.href = 'index.xhtml'">Home</p:commandLink>
+        	<h:outputText value=" >> " /><h:outputText value="Event Creation" />
+        	<h:outputText value=" >> " /><p:commandLink id="createEventB" onclick="window.location.href = 'createevent.xhtml'" rendered="#{createEventBackingBean.m_bIsCreateEvent}">Create Event</p:commandLink>
+        		<p:commandLink id="searchEventB" onclick="window.location.href = 'searchevent.xhtml'" rendered="#{!createEventBackingBean.m_bIsCreateEvent}">Search Events</p:commandLink>
+        	<h:outputText value=" >> " /><p:commandLink id="createEventD" onclick="window.location.href = 'createEventDetails.xhtml'">Event</p:commandLink>
+        	<h:outputText value=" >> " /><h:outputText value="#{createEventBackingBean.m_strBreadCrumbText}" style="font-weight:bold !important;"/>
+        	<h:outputText value=" >> " /><h:outputText value="Frame-Engine-Mission Link" /> 
+        	
+		</div>
+		<div style="clear:both;height:5px;"></div>
+		<p:messages id="messages" autoUpdate="false" closable="true" />
+		<p:panel id="FEMPanel" header="Frame-Engine-Mission Link" style="margin-bottom:10px;">
+			<h:panelGrid columns="2" layout="grid" cellpadding="5" styleClass="searchTable " >
+				<p:outputLabel for="frameDD" value="Frame" />
+				<h:panelGroup>
+				<p:selectOneMenu id="frameDD" styleClass="nonEditableDD dd250px"
+					filter="true" filterMatchMode="startsWith"
+					value="#{createEventBackingBean.m_strSelectedFrameMTO}">
+					<f:selectItems value="#{createEventBackingBean.m_hmapFrameMTO}" />
+					<p:ajax listener="#{createEventBackingBean.onMTOChange('FRAME')}"  />
+				</p:selectOneMenu>
+				<p:commandButton value="..." id="FMTOLookup" actionListener="#{createEventBackingBean.lookupMTO}" ajax="true" styleClass="lookupButton" />
+				</h:panelGroup>
+				
+				
+				<p:outputLabel for="engineDD" value="Engine" />
+				<h:panelGroup>
+				<p:selectOneMenu id="engineDD" styleClass="nonEditableDD dd250px"
+					filter="true" filterMatchMode="startsWith"
+					value="#{createEventBackingBean.m_strSelectedEngineMTO}">
+					<f:selectItems value="#{createEventBackingBean.m_hmapEngineMTO}" />
+					<p:ajax listener="#{createEventBackingBean.onMTOChange('ENGINE')}"  />
+				</p:selectOneMenu>
+				<p:commandButton value="..." id="EMTOLookup" actionListener="#{createEventBackingBean.lookupMTO}" ajax="true" styleClass="lookupButton" />
+				</h:panelGroup>
+				
+				<p:outputLabel for="missionDD" value="Mission" />
+				<h:panelGroup>
+				<p:selectOneMenu id="missionDD" styleClass="nonEditableDD dd250px"
+					filter="true" filterMatchMode="startsWith"
+					value="#{createEventBackingBean.m_strSelectedMissionMTO}">
+					<f:selectItems value="#{createEventBackingBean.m_hmapMissionMTO}" />
+					<p:ajax listener="#{createEventBackingBean.onMTOChange('MISSION')}"  />
+				</p:selectOneMenu>
+				<p:commandButton value="..." id="MMTOLookup" actionListener="#{createEventBackingBean.lookupMTO}" ajax="true" styleClass="lookupButton" />
+				</h:panelGroup>
+				
+			</h:panelGrid>
+		</p:panel>
+		<h:panelGrid columns="4" layout="grid" cellpadding="5" styleClass="searchTable " style="margin: 0 auto;">
+			<p:commandButton  value="Delete" action="#{createEventBackingBean.displayConfirmDialog('Delete')}" disabled="#{!createEventBackingBean.isDeleteEnabled}"  ajax="true" update="addEditFEMLinkFormId:messages"/>
+			<p:commandButton  value="Ok" actionListener="#{createEventBackingBean.displayConfirmDialog('OK')}" ajax="true" update="addEditFEMLinkFormId:messages"/>
+			<p:commandButton value="Cancel" actionListener="#{createEventBackingBean.displayConfirmDialog('Cancel')}" />
+			<p:commandButton  value="Apply" actionListener="#{createEventBackingBean.displayConfirmDialog('Apply')}"  ajax="true" update="addEditFEMLinkFormId:messages"/>
+		</h:panelGrid>
+	</h:form>
+	
+    <p:draggable for="confirmDialogIsAddOperationOkApply" />
+    <p:confirmDialog id="confirmDialogIsAddOperationOkApply" message="Are you sure you want to add this record ?"  
+    		header="Confirm" severity="alert" widgetVar="confirmDialogIsAddOperationOkApply">
+    	<h:panelGrid columns="1" styleClass="buttonGridStyle" > 
+        <h:panelGroup >  
+	    	<p:commandButton id="confirmIsAddOperationOkApply" value="Yes" action="#{createEventBackingBean.executeFEMAction}" 
+	    		oncomplete="PF('confirmDialogIsAddOperationOkApply').hide();" onerror="PF('confirmDialogIsAddOperationOkApply').hide();" />
+	
+	      	<p:commandButton id="declineIsAddOperationOkApply" value="No" onclick="PF('confirmDialog').hide();" />
+	    </h:panelGroup>
+	    </h:panelGrid>
+    </p:confirmDialog>
+    <p:draggable for="confirmDialogOkApply" />
+    <p:confirmDialog id="confirmDialogOkApply" message="Are you sure you want to update this record ?"  
+    		header="Confirm" severity="alert" widgetVar="confirmDialogOkApply">  
+    	<h:panelGrid columns="1" styleClass="buttonGridStyle" > 
+        <h:panelGroup >
+    		<p:commandButton id="confirmOkApply" value="Yes" action="#{createEventBackingBean.executeFEMAction}" 
+    			oncomplete="PF('confirmDialogOkApply').hide();" onerror="PF('confirmDialogOkApply').hide();" />
+
+      		<p:commandButton id="declineOkApply" value="No" onclick="PF('confirmDialog').hide();" />
+      	</h:panelGroup>
+      	</h:panelGrid>
+    </p:confirmDialog>
+    <p:draggable for="confirmDialogNotAddOperationDelete" />
+    <p:confirmDialog id="confirmDialogNotAddOperationDelete" message="Are you sure you want to update this record ?"  
+    		header="Confirm" severity="alert" widgetVar="confirmDialogNotAddOperationDelete">  
+    	<h:panelGrid columns="1" styleClass="buttonGridStyle" > 
+        <h:panelGroup >
+    		<p:commandButton id="confirmNotAddOperationDelete" value="Yes" action="#{createEventBackingBean.executeFEMAction}" 
+    			oncomplete="PF('confirmDialogNotAddOperationDelete').hide();" onerror="PF('confirmDialogNotAddOperationDelete').hide();" />
+
+      		<p:commandButton id="declineNotAddOperationDelete" value="No" onclick="PF('confirmDialogNotAddOperationDelete').hide();" />
+      	</h:panelGroup>
+      	</h:panelGrid>
+    </p:confirmDialog>
+    
+    <p:dialog id="searchMTOLookup" header="MTO Search"
+			widgetVar="searchMTOLookup" modal="true" width="850" height="500">
+		<h:form id="dialogForm">
+		<script>
+ $( document ).ready(function() {
+		 $("#dialogForm #table_div_MTODatatable").keydown(function(event) {
+		 
+		    if (event.which === 38) {
+		        event.preventDefault();
+		        up('MTODatatable','addEditFEMLinkFormId','MTODatatable',10);
+		    }
+
+		    if (event.which === 40) {
+		        event.preventDefault();
+		        down('MTODatatable','addEditFEMLinkFormId','MTODatatable',10);
+		    }
+		});
+		
+		});
+ </script>
+		<p:panel id="dialogPanel" header="MTO" style="margin-bottom:10px;">
+			<p:panelGrid columns="4" id="searchGrid" styleClass="searchTable">
+				<p:outputLabel for="modelYear" value="Model Year" />
+				<p:selectOneMenu id="modelYear" value="#{createEventBackingBean.m_mtoSearchDVO.m_strModelYear}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOModelYear}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('GRADE_DROPDOWN,DOORS_DROPDOWN,MODEL_DROPDOWN,TYPE_DROPDOWN,OPTION_DROPDOWN')}" 
+					update="gradeDD , doorDD , modelDD , typeDD , optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="gradeDD" value="Grade" />
+				<p:selectOneMenu id="gradeDD" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" value="#{createEventBackingBean.m_mtoSearchDVO.m_strGrade}">
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOGrade}" />
+				</p:selectOneMenu>
+				<p:outputLabel for="vehicleDD" value="Vehicle" />
+				<p:selectOneMenu id="vehicleDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strVehicle}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOVehicle}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('GRADE_DROPDOWN,DOORS_DROPDOWN,MODEL_DROPDOWN,TYPE_DROPDOWN,OPTION_DROPDOWN')}"
+					update="gradeDD , doorDD , modelDD , typeDD , optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="doorDD" value="Doors" />
+				<p:selectOneMenu id="doorDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strDoorQty}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTODoors}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('MODEL_DROPDOWN,TYPE_DROPDOWN,OPTION_DROPDOWN')}" 
+					update="modelDD , typeDD , optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="marketDD" value="Market" />
+				<p:selectOneMenu id="marketDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strTargetMarket}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOMarket}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('MODEL_DROPDOWN,TYPE_DROPDOWN,OPTION_DROPDOWN')}" 
+					update="modelDD , typeDD , optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="modelDD" value="Model" />
+				<p:selectOneMenu id="modelDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strModel}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOModel}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('GRADE_DROPDOWN,TYPE_DROPDOWN,OPTION_DROPDOWN')}" 
+					update="gradeDD , typeDD , optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="plantDD" value="Plant" />
+				<p:selectOneMenu id="plantDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strPlant}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOPlant}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('MODEL_DROPDOWN,TYPE_DROPDOWN,OPTION_DROPDOWN')}" 
+					update="modelDD , typeDD , optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="typeDD" value="Type" />
+				<p:selectOneMenu id="typeDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strType}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOType}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('OPTION_DROPDOWN')}"
+					 update="optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="categoryDD" value="Category" />
+				<p:selectOneMenu id="categoryDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strCategory}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOCategory}" />
+					<p:ajax listener="#{createEventBackingBean.onMTODDChange('MODEL_DROPDOWN,TYPE_DROPDOWN,OPTION_DROPDOWN')}" 
+					update="modelDD , typeDD , optionDD" />
+				</p:selectOneMenu>
+				<p:outputLabel for="optionDD" value="Option" />
+				<p:selectOneMenu id="optionDD" value="#{createEventBackingBean.m_mtoSearchDVO.m_strOption}" styleClass="nonEditableDD dd150px" filter="true" filterMatchMode="startsWith" >
+					<f:selectItems value="#{createEventBackingBean.m_hmapMTOOption}" />
+				</p:selectOneMenu>
+			</p:panelGrid>
+		</p:panel>
+		<h:panelGrid columns="1" styleClass="buttonGridStyle">
+		    <h:panelGroup >
+			<p:commandButton  value="Find Now" action="#{createEventBackingBean.searchMTODetails}" update="MTODatatable" oncomplete="autoScroll('addEditFEMLinkFormId' , 'MTODatatable' );"/>
+			<p:commandButton  value="Clear" action="#{createEventBackingBean.resetMTOFilters}" update="searchGrid" />
+			</h:panelGroup>
+		</h:panelGrid>	
+		<div tabindex="1" id="table_div_MTODatatable">
+		<p:dataTable id="MTODatatable" var="MTO" value="#{createEventBackingBean.m_arlMTODetail}" style="width:100%" widgetVar="MTODatatable" 
+		        rows="100" paginator="true"  scrollable="true" scrollHeight="300" 
+		        selectionMode="single" selection="#{createEventBackingBean.m_selectedMTO}" rowKey="#{MTO.m_strKey}"
+		        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         rowsPerPageTemplate="5,10,15" resizableColumns="true" liveResize="true" >
+                         
+                    <p:ajax event="rowDblselect" listener="#{createEventBackingBean.assignSelectedMTO()}" update="addEditFEMLinkFormId:FEMPanel" oncomplete="PF('searchMTOLookup').hide();" />
+                    
+		            <p:column headerText="Target Market" sortBy="#{MTO.m_strTargetMarket}">
+		                <h:outputText value="#{MTO.m_strTargetMarket}" />
+		            </p:column>
+		 
+		            <p:column headerText="Door Qty"  sortBy="#{MTO.m_strDoorQty}">
+		                <h:outputText value="#{MTO.m_strDoorQty}" />
+		            </p:column>
+		 
+		            <p:column headerText="Plant" sortBy="#{MTO.m_strPlant}">
+		                <h:outputText value="#{MTO.m_strPlant}" />
+		            </p:column>
+		            
+		            <p:column headerText="Model" sortBy="#{MTO.m_strModel}">
+		                <h:outputText value="#{MTO.m_strModel}" />
+		            </p:column>
+		             
+		            <p:column headerText="Type" sortBy="#{MTO.m_strType}">
+		                <h:outputText value="#{MTO.m_strType}" />
+		            </p:column>
+		 
+		            <p:column headerText="Option" sortBy="#{MTO.m_strOption}">
+		                <h:outputText value="#{MTO.m_strOption}" />
+		            </p:column>
+		 
+		            <p:column headerText="Grade" sortBy="#{MTO.m_strGrade}">
+		                <h:outputText value="#{MTO.m_strGrade}" />
+		            </p:column>
+		            
+		            <p:column headerText="Line" sortBy="#{MTO.m_strLine}">
+		                <h:outputText value="#{MTO.m_strLine}" />
+		            </p:column> 
+		            
+        </p:dataTable>
+        </div>
+        <h:panelGrid columns="1" styleClass="buttonGridStyle">
+		    <h:panelGroup >
+			<p:commandButton  value="Ok" action="#{createEventBackingBean.assignSelectedMTO}" update="addEditFEMLinkFormId:FEMPanel" oncomplete="PF('searchMTOLookup').hide();"/>
+			<p:commandButton  value="Cancel" action="#{createEventBackingBean.resetMTOFilters}" update="searchGrid" oncomplete="PF('searchMTOLookup').hide();"/>
+			</h:panelGroup>
+		</h:panelGrid>
+		</h:form>
+	</p:dialog>
+    
+</f:view>
+</h:body>
+</html>
