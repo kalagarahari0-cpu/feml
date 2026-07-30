@@ -4553,23 +4553,36 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 		HashMap<String , Object> detailMap = new HashMap<String, Object>();
 		if(null != mtoType && mtoType.equalsIgnoreCase("FRAME")){
 			if(Utility.isStringNullOrEmpty(m_strSelectedFrameMTO)){
-				m_addUpdateFEMDVO.setM_FrameMTO(new MTODVO());
+				m_addUpdateFEMDVO.setM_FrameMTO(createEmptyMTO());
 			} else {
 				m_addUpdateFEMDVO.setM_FrameMTO(getMTODetails(m_strSelectedFrameMTO , m_hmapFrameDetailMTO));
 			}
 		} else if(null != mtoType && mtoType.equalsIgnoreCase("ENGINE")){
 			if(Utility.isStringNullOrEmpty(m_strSelectedEngineMTO)){
-				m_addUpdateFEMDVO.setM_EngineMTO(new MTODVO());
+				m_addUpdateFEMDVO.setM_EngineMTO(createEmptyMTO());
 			} else {
 				m_addUpdateFEMDVO.setM_EngineMTO(getMTODetails(m_strSelectedEngineMTO , m_hmapEngineDetailMTO));
 			}
 		} else if(null != mtoType && mtoType.equalsIgnoreCase("MISSION")){
 			if(Utility.isStringNullOrEmpty(m_strSelectedMissionMTO)){
-				m_addUpdateFEMDVO.setM_MissionMTO(new MTODVO());
+				m_addUpdateFEMDVO.setM_MissionMTO(createEmptyMTO());
 			} else {
 				m_addUpdateFEMDVO.setM_MissionMTO(getMTODetails(m_strSelectedMissionMTO , m_hmapMissionDetailMTO));
 			}
 		}
+	}
+	
+	/**
+	 * Creates an empty MTODVO with empty string values instead of null
+	 * to avoid NOT NULL constraint violations in the database.
+	 */
+	private MTODVO createEmptyMTO(){
+		MTODVO mto = new MTODVO();
+		mto.setM_strPlant("");
+		mto.setM_strModel("");
+		mto.setM_strType("");
+		mto.setM_strOption("");
+		return mto;
 	}
 	
 	
