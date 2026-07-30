@@ -4527,14 +4527,8 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 					returnPage = "createEventDetails?faces-redirect=true";
 			} else{
 				if(isSuccess){
-					// Update m_selectedFEMLink to reflect the newly saved values so the 
-					// FEML table on createEventDetails shows the updated data
-					m_selectedFEMLink = new FrameEngineMissionDVO();
-					m_selectedFEMLink.setM_strEventName(m_addUpdateFEMDVO.getM_strEventName());
-					m_selectedFEMLink.setM_intRevisionNo(m_addUpdateFEMDVO.getM_intRevisionNo());
-					m_selectedFEMLink.setM_FrameMTO(m_addUpdateFEMDVO.getM_FrameMTO());
-					m_selectedFEMLink.setM_EngineMTO(m_addUpdateFEMDVO.getM_EngineMTO());
-					m_selectedFEMLink.setM_MissionMTO(m_addUpdateFEMDVO.getM_MissionMTO());
+					// Apply behaves same as OK - navigate back to createEventDetails
+					returnPage = "createEventDetails?faces-redirect=true";
 				}
 				if(isAddOperation){
 					isAddOperation = false;
