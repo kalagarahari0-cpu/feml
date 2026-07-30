@@ -3642,6 +3642,22 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 		} else if(action.equalsIgnoreCase("Cancel")) {
 			bDisplayConfirmationDialog = false;
 			try {
+				// Refresh FEM list from database before navigating back to ensure 
+				// the table reflects any changes made via Apply
+				EventDVO eventDVO = new EventDVO();
+				eventDVO.setM_strEventName(m_strEventName);
+				eventDVO.setM_nEventRevision(m_nEventRevision);
+				eventDVO.setM_strEventDesc(m_strEventDesc);
+				eventDVO.setM_strEventType(m_strEventType);
+				RequestDVO requestDVO = instantiateRequestDVO();
+				requestDVO.setM_abstractDVO(eventDVO);
+				populateFrameEngineMissionLinks(requestDVO);
+			} catch (ApplicationException e) {
+				handleApplicationException(e, MESSAGE_ID_FEM_LINKS);
+			} catch (Exception e) {
+				handleSystemException(e, null);
+			}
+			try {
 				FacesContext.getCurrentInstance().getExternalContext().redirect("createEventDetails.xhtml");
 			} catch (IOException e) {
 				handleSystemException(e, null);
