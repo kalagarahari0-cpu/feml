@@ -976,7 +976,7 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 		getCostChangeReasonList();
 
 		if(m_bLoaded){
-			if(m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FE") || m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FB")){
+			if(m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FE") || m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FB")||m_strEventName.indexOf("ACT") >= 0){
 				m_bFEMLinkEnableFlag = true;
 			}
 			m_bDescriptionEditable = checkEventFreezeConditions();
