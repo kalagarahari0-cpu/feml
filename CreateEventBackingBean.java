@@ -4510,6 +4510,16 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 				if(isSuccess)
 					returnPage = "createEventDetails?faces-redirect=true";
 			} else{
+				if(isSuccess){
+					// Update m_selectedFEMLink to reflect the newly saved values so the 
+					// FEML table on createEventDetails shows the updated data
+					m_selectedFEMLink = new FrameEngineMissionDVO();
+					m_selectedFEMLink.setM_strEventName(m_addUpdateFEMDVO.getM_strEventName());
+					m_selectedFEMLink.setM_intRevisionNo(m_addUpdateFEMDVO.getM_intRevisionNo());
+					m_selectedFEMLink.setM_FrameMTO(m_addUpdateFEMDVO.getM_FrameMTO());
+					m_selectedFEMLink.setM_EngineMTO(m_addUpdateFEMDVO.getM_EngineMTO());
+					m_selectedFEMLink.setM_MissionMTO(m_addUpdateFEMDVO.getM_MissionMTO());
+				}
 				if(isAddOperation){
 					isAddOperation = false;
 				}
@@ -4542,19 +4552,37 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 		MTODVO mto = new MTODVO();
 		HashMap<String , Object> detailMap = new HashMap<String, Object>();
 		if(null != mtoType && mtoType.equalsIgnoreCase("FRAME")){
-			m_addUpdateFEMDVO.setM_FrameMTO(getMTODetails(m_strSelectedFrameMTO , m_hmapFrameDetailMTO));
+			if(Utility.isStringNullOrEmpty(m_strSelectedFrameMTO)){
+				m_addUpdateFEMDVO.setM_FrameMTO(new MTODVO());
+			} else {
+				m_addUpdateFEMDVO.setM_FrameMTO(getMTODetails(m_strSelectedFrameMTO , m_hmapFrameDetailMTO));
+			}
 		} else if(null != mtoType && mtoType.equalsIgnoreCase("ENGINE")){
-			m_addUpdateFEMDVO.setM_EngineMTO(getMTODetails(m_strSelectedEngineMTO , m_hmapEngineDetailMTO));
+			if(Utility.isStringNullOrEmpty(m_strSelectedEngineMTO)){
+				m_addUpdateFEMDVO.setM_EngineMTO(new MTODVO());
+			} else {
+				m_addUpdateFEMDVO.setM_EngineMTO(getMTODetails(m_strSelectedEngineMTO , m_hmapEngineDetailMTO));
+			}
 		} else if(null != mtoType && mtoType.equalsIgnoreCase("MISSION")){
-			m_addUpdateFEMDVO.setM_MissionMTO(getMTODetails(m_strSelectedMissionMTO , m_hmapMissionDetailMTO));
+			if(Utility.isStringNullOrEmpty(m_strSelectedMissionMTO)){
+				m_addUpdateFEMDVO.setM_MissionMTO(new MTODVO());
+			} else {
+				m_addUpdateFEMDVO.setM_MissionMTO(getMTODetails(m_strSelectedMissionMTO , m_hmapMissionDetailMTO));
+			}
 		}
 	}
 	
 	
 	private MTODVO getMTODetails(String selectedValue , HashMap<String , Object> hmapMTO){
 		MTODVO mto = new MTODVO();
+		if(Utility.isStringNullOrEmpty(selectedValue) || hmapMTO == null || !hmapMTO.containsKey(selectedValue)){
+			return mto;
+		}
 		HashMap<String , Object> detailMap = new HashMap<String, Object>();
 		detailMap = (HashMap<String, Object>) hmapMTO.get(selectedValue);
+		if(detailMap == null){
+			return mto;
+		}
 		mto.setM_strPlant(String.valueOf(detailMap.get(ApplicationConstantsIF.APP_CONSTANTS.TGT_PLANT_LOC_CODE_COLUMN)));
 		mto.setM_strModel(String.valueOf(detailMap.get(ApplicationConstantsIF.APP_CONSTANTS.TGT_MODEL_DEV_CODE_COLUMN)));
 		mto.setM_strType(String.valueOf(detailMap.get(ApplicationConstantsIF.APP_CONSTANTS.MTC_TYPE_COLUMN)));
