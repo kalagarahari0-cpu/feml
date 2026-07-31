@@ -4196,16 +4196,28 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 				m_addUpdateFEMDVO.getM_FrameMTO().setM_strType(m_selectedFEMLink.getM_FrameMTO().getM_strType());
 				m_addUpdateFEMDVO.getM_FrameMTO().setM_strOption(m_selectedFEMLink.getM_FrameMTO().getM_strOption());
 				m_strSelectedFrameMTO = Utility.trimStringValue(m_addUpdateFEMDVO.getM_FrameMTO().getM_strDisplayName());
+				// If current Frame value is not in the dropdown list, add it so it displays in the dropdown
+				if(!Utility.isStringNullOrEmpty(m_strSelectedFrameMTO) && !m_hmapFrameMTO.containsKey(m_strSelectedFrameMTO)){
+					m_hmapFrameMTO.put(m_strSelectedFrameMTO, m_strSelectedFrameMTO);
+				}
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strPlant(m_selectedFEMLink.getM_EngineMTO().getM_strPlant());
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strModel(m_selectedFEMLink.getM_EngineMTO().getM_strModel());
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strType(m_selectedFEMLink.getM_EngineMTO().getM_strType());
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strOption(m_selectedFEMLink.getM_EngineMTO().getM_strOption());
 				m_strSelectedEngineMTO = Utility.trimStringValue(m_addUpdateFEMDVO.getM_EngineMTO().getM_strDisplayName());
+				// If current Engine value is not in the dropdown list, add it so it displays in the dropdown
+				if(!Utility.isStringNullOrEmpty(m_strSelectedEngineMTO) && !m_hmapEngineMTO.containsKey(m_strSelectedEngineMTO)){
+					m_hmapEngineMTO.put(m_strSelectedEngineMTO, m_strSelectedEngineMTO);
+				}
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strPlant(m_selectedFEMLink.getM_MissionMTO().getM_strPlant());
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strModel(m_selectedFEMLink.getM_MissionMTO().getM_strModel());
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strType(m_selectedFEMLink.getM_MissionMTO().getM_strType());
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strOption(m_selectedFEMLink.getM_MissionMTO().getM_strOption());
 				m_strSelectedMissionMTO = Utility.trimStringValue(m_addUpdateFEMDVO.getM_MissionMTO().getM_strDisplayName());
+				// If current Mission value is not in the dropdown list, add it so it displays in the dropdown
+				if(!Utility.isStringNullOrEmpty(m_strSelectedMissionMTO) && !m_hmapMissionMTO.containsKey(m_strSelectedMissionMTO)){
+					m_hmapMissionMTO.put(m_strSelectedMissionMTO, m_strSelectedMissionMTO);
+				}
 			} else {
 				isAddOperation = true;
 				m_strSelectedFrameMTO = ApplicationConstantsIF.APP_CONSTANTS.BLANK_STRING;
