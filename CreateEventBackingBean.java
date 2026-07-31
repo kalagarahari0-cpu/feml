@@ -976,7 +976,7 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 		getCostChangeReasonList();
 
 		if(m_bLoaded){
-			if(m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FE") || m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FB")){
+			if(m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FE") || m_strEventName.substring(m_strEventName.length()-2,m_strEventName.length()).equals("FB")||m_strEventName.indexOf("ACT") >= 0){
 				m_bFEMLinkEnableFlag = true;
 			}
 			m_bDescriptionEditable = checkEventFreezeConditions();
@@ -3642,6 +3642,22 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 		} else if(action.equalsIgnoreCase("Cancel")) {
 			bDisplayConfirmationDialog = false;
 			try {
+				// Refresh FEM list from database before navigating back to ensure 
+				// the table reflects any changes made via Apply
+				EventDVO eventDVO = new EventDVO();
+				eventDVO.setM_strEventName(m_strEventName);
+				eventDVO.setM_nEventRevision(m_nEventRevision);
+				eventDVO.setM_strEventDesc(m_strEventDesc);
+				eventDVO.setM_strEventType(m_strEventType);
+				RequestDVO requestDVO = instantiateRequestDVO();
+				requestDVO.setM_abstractDVO(eventDVO);
+				populateFrameEngineMissionLinks(requestDVO);
+			} catch (ApplicationException e) {
+				handleApplicationException(e, MESSAGE_ID_FEM_LINKS);
+			} catch (Exception e) {
+				handleSystemException(e, null);
+			}
+			try {
 				FacesContext.getCurrentInstance().getExternalContext().redirect("createEventDetails.xhtml");
 			} catch (IOException e) {
 				handleSystemException(e, null);
@@ -4180,16 +4196,28 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 				m_addUpdateFEMDVO.getM_FrameMTO().setM_strType(m_selectedFEMLink.getM_FrameMTO().getM_strType());
 				m_addUpdateFEMDVO.getM_FrameMTO().setM_strOption(m_selectedFEMLink.getM_FrameMTO().getM_strOption());
 				m_strSelectedFrameMTO = Utility.trimStringValue(m_addUpdateFEMDVO.getM_FrameMTO().getM_strDisplayName());
+				// If current Frame value is not in the dropdown list, add it so it displays in the dropdown
+				if(!Utility.isStringNullOrEmpty(m_strSelectedFrameMTO) && !m_hmapFrameMTO.containsKey(m_strSelectedFrameMTO)){
+					m_hmapFrameMTO.put(m_strSelectedFrameMTO, m_strSelectedFrameMTO);
+				}
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strPlant(m_selectedFEMLink.getM_EngineMTO().getM_strPlant());
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strModel(m_selectedFEMLink.getM_EngineMTO().getM_strModel());
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strType(m_selectedFEMLink.getM_EngineMTO().getM_strType());
 				m_addUpdateFEMDVO.getM_EngineMTO().setM_strOption(m_selectedFEMLink.getM_EngineMTO().getM_strOption());
 				m_strSelectedEngineMTO = Utility.trimStringValue(m_addUpdateFEMDVO.getM_EngineMTO().getM_strDisplayName());
+				// If current Engine value is not in the dropdown list, add it so it displays in the dropdown
+				if(!Utility.isStringNullOrEmpty(m_strSelectedEngineMTO) && !m_hmapEngineMTO.containsKey(m_strSelectedEngineMTO)){
+					m_hmapEngineMTO.put(m_strSelectedEngineMTO, m_strSelectedEngineMTO);
+				}
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strPlant(m_selectedFEMLink.getM_MissionMTO().getM_strPlant());
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strModel(m_selectedFEMLink.getM_MissionMTO().getM_strModel());
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strType(m_selectedFEMLink.getM_MissionMTO().getM_strType());
 				m_addUpdateFEMDVO.getM_MissionMTO().setM_strOption(m_selectedFEMLink.getM_MissionMTO().getM_strOption());
 				m_strSelectedMissionMTO = Utility.trimStringValue(m_addUpdateFEMDVO.getM_MissionMTO().getM_strDisplayName());
+				// If current Mission value is not in the dropdown list, add it so it displays in the dropdown
+				if(!Utility.isStringNullOrEmpty(m_strSelectedMissionMTO) && !m_hmapMissionMTO.containsKey(m_strSelectedMissionMTO)){
+					m_hmapMissionMTO.put(m_strSelectedMissionMTO, m_strSelectedMissionMTO);
+				}
 			} else {
 				isAddOperation = true;
 				m_strSelectedFrameMTO = ApplicationConstantsIF.APP_CONSTANTS.BLANK_STRING;
@@ -4510,6 +4538,10 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 				if(isSuccess)
 					returnPage = "createEventDetails?faces-redirect=true";
 			} else{
+				if(isSuccess){
+					// Apply behaves same as OK - navigate back to createEventDetails
+					returnPage = "createEventDetails?faces-redirect=true";
+				}
 				if(isAddOperation){
 					isAddOperation = false;
 				}
@@ -4542,19 +4574,50 @@ obj = new DropdownDVO(ApplicationConstantsIF.APP_CONSTANTS.MODEL_DROPDOWN,
 		MTODVO mto = new MTODVO();
 		HashMap<String , Object> detailMap = new HashMap<String, Object>();
 		if(null != mtoType && mtoType.equalsIgnoreCase("FRAME")){
-			m_addUpdateFEMDVO.setM_FrameMTO(getMTODetails(m_strSelectedFrameMTO , m_hmapFrameDetailMTO));
+			if(Utility.isStringNullOrEmpty(m_strSelectedFrameMTO)){
+				m_addUpdateFEMDVO.setM_FrameMTO(createEmptyMTO());
+			} else {
+				m_addUpdateFEMDVO.setM_FrameMTO(getMTODetails(m_strSelectedFrameMTO , m_hmapFrameDetailMTO));
+			}
 		} else if(null != mtoType && mtoType.equalsIgnoreCase("ENGINE")){
-			m_addUpdateFEMDVO.setM_EngineMTO(getMTODetails(m_strSelectedEngineMTO , m_hmapEngineDetailMTO));
+			if(Utility.isStringNullOrEmpty(m_strSelectedEngineMTO)){
+				m_addUpdateFEMDVO.setM_EngineMTO(createEmptyMTO());
+			} else {
+				m_addUpdateFEMDVO.setM_EngineMTO(getMTODetails(m_strSelectedEngineMTO , m_hmapEngineDetailMTO));
+			}
 		} else if(null != mtoType && mtoType.equalsIgnoreCase("MISSION")){
-			m_addUpdateFEMDVO.setM_MissionMTO(getMTODetails(m_strSelectedMissionMTO , m_hmapMissionDetailMTO));
+			if(Utility.isStringNullOrEmpty(m_strSelectedMissionMTO)){
+				m_addUpdateFEMDVO.setM_MissionMTO(createEmptyMTO());
+			} else {
+				m_addUpdateFEMDVO.setM_MissionMTO(getMTODetails(m_strSelectedMissionMTO , m_hmapMissionDetailMTO));
+			}
 		}
+	}
+	
+	/**
+	 * Creates an empty MTODVO with empty string values instead of null
+	 * to avoid NOT NULL constraint violations in the database.
+	 */
+	private MTODVO createEmptyMTO(){
+		MTODVO mto = new MTODVO();
+		mto.setM_strPlant("");
+		mto.setM_strModel("");
+		mto.setM_strType("");
+		mto.setM_strOption("");
+		return mto;
 	}
 	
 	
 	private MTODVO getMTODetails(String selectedValue , HashMap<String , Object> hmapMTO){
 		MTODVO mto = new MTODVO();
+		if(Utility.isStringNullOrEmpty(selectedValue) || hmapMTO == null || !hmapMTO.containsKey(selectedValue)){
+			return mto;
+		}
 		HashMap<String , Object> detailMap = new HashMap<String, Object>();
 		detailMap = (HashMap<String, Object>) hmapMTO.get(selectedValue);
+		if(detailMap == null){
+			return mto;
+		}
 		mto.setM_strPlant(String.valueOf(detailMap.get(ApplicationConstantsIF.APP_CONSTANTS.TGT_PLANT_LOC_CODE_COLUMN)));
 		mto.setM_strModel(String.valueOf(detailMap.get(ApplicationConstantsIF.APP_CONSTANTS.TGT_MODEL_DEV_CODE_COLUMN)));
 		mto.setM_strType(String.valueOf(detailMap.get(ApplicationConstantsIF.APP_CONSTANTS.MTC_TYPE_COLUMN)));
